@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Focus</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍅</text></svg>">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="mode-work">
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="flame-block">
+      <div class="daily-flame" id="dailyFlame" data-pomos="0" tabindex="0">
+        <span class="flame-core"></span>
+        <span class="flame-tooltip" id="flameTooltip">Сегодня: 0 помидоров</span>
+      </div>
+      <span class="streak-label" id="streakLabel"></span>
+    </div>
+
+    <div class="top-actions">
+      <div class="dropdown-wrap music-wrap">
+        <button type="button" class="icon-btn" id="musicBtn" title="Focus Music" aria-label="Focus Music">🎧</button>
+        <div class="dropdown-panel music-panel" id="musicPanel">
+          <div class="music-panel-header">
+            <span>Focus Playlist</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="musicPlayBtn">Play</button>
+          </div>
+          <div class="genre-list" id="genreList">
+            <button type="button" class="genre-btn" data-genre="lofi">Lofi Hip Hop</button>
+            <button type="button" class="genre-btn" data-genre="chillhop">Chillhop</button>
+            <button type="button" class="genre-btn" data-genre="smooth">Smooth Ambient</button>
+            <button type="button" class="genre-btn" data-genre="chillout">Ambient Chillout</button>
+            <button type="button" class="genre-btn" data-genre="none">None</button>
+          </div>
+          <label class="volume-field">
+            <span>Громкость</span>
+            <input type="range" id="musicVolume" min="0" max="100" value="30">
+          </label>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="ambientBtn" title="Ambient mode" aria-label="Ambient mode">
+        <span class="icon-moon">☾</span>
+      </button>
+      <div class="dropdown-wrap inventory-wrap">
+        <button type="button" class="icon-btn" id="inventoryBtn" title="Power-ups" aria-label="Power-ups">
+          🎒
+          <span class="inventory-badge" id="inventoryBadge" hidden>0</span>
+        </button>
+        <div class="dropdown-panel inventory-dropdown" id="inventoryDropdown"></div>
+      </div>
+      <button type="button" class="icon-btn" id="statsBtn" title="Статистика" aria-label="Статистика">
+        <span class="icon-chart">▤</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="timer-section">
+      <div class="mode-tabs-wrap">
+        <nav class="mode-tabs" id="modeTabs" aria-label="Режим таймера">
+          <button type="button" class="mode-tab active" data-mode="work">Pomodoro</button>
+          <button type="button" class="mode-tab" data-mode="short">Short Break</button>
+          <button type="button" class="mode-tab" data-mode="long">Long Break</button>
+        </nav>
+      </div>
+
+      <div class="timer-row">
+        <div class="timer-wrap" id="timerWrap">
+          <svg class="timer-ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="ring-bg" cx="100" cy="100" r="88"></circle>
+            <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="88"></circle>
+          </svg>
+          <div class="timer-core" id="timerCore">
+            <p class="mode-label" id="modeLabel">Pomodoro</p>
+            <p class="time-display" id="timeDisplay">25:00</p>
+            <p class="active-task" id="activeTaskLabel">
+              <span class="task-emoji" id="activeTaskEmoji">🧠</span>
+              <span id="activeTaskText">Выбери задачу</span>
+            </p>
+          </div>
+          <div class="particle-layer" id="particleLayer" aria-hidden="true"></div>
+        </div>
+
+        <button type="button" class="icon-btn settings-gear" id="settingsBtn" title="Настройки" aria-label="Настройки">⚙</button>
+      </div>
+
+      <p class="focus-quote" id="focusQuote" aria-live="polite"></p>
+
+      <div class="timer-controls">
+        <button type="button" class="btn btn-primary" id="startPauseBtn">Старт</button>
+        <button type="button" class="btn btn-ghost" id="resetBtn">Сброс</button>
+      </div>
+    </section>
+
+    <section class="tasks-section glass-card" id="tasksSection">
+      <h2 class="section-title">Задачи</h2>
+
+      <form class="task-form" id="taskForm">
+        <input type="text" id="taskInput" placeholder="Новая задача..." maxlength="200" required>
+        <div class="emoji-picker" id="emojiPicker">
+          <button type="button" class="emoji-opt selected" data-emoji="🧠">🧠</button>
+          <button type="button" class="emoji-opt" data-emoji="💻">💻</button>
+          <button type="button" class="emoji-opt" data-emoji="🎨">🎨</button>
+          <button type="button" class="emoji-opt" data-emoji="📖">📖</button>
+          <button type="button" class="emoji-opt" data-emoji="💪">💪</button>
+          <button type="button" class="emoji-opt" data-emoji="🧘">🧘</button>
+        </div>
+        <input type="number" id="estimatedPomos" min="1" max="99" value="4" title="Помидоров">
+        <button type="submit" class="btn btn-accent">Добавить</button>
+      </form>
+
+      <ul class="task-list" id="taskList"></ul>
+    </section>
+  </main>
+
+  <aside class="settings-panel glass-card" id="settingsPanel" aria-hidden="true">
+    <div class="settings-header">
+      <h2>Настройки</h2>
+      <button type="button" class="icon-btn close-panel" id="closeSettingsBtn" aria-label="Закрыть">×</button>
+    </div>
+    <form class="settings-form" id="settingsForm">
+      <label class="field">
+        <span>Focus time (мин)</span>
+        <input type="number" name="focus_minutes" min="1" max="120" value="25">
+      </label>
+      <label class="field">
+        <span>Short break (мин)</span>
+        <input type="number" name="short_break_minutes" min="1" max="60" value="5">
+      </label>
+      <label class="field">
+        <span>Long break (мин)</span>
+        <input type="number" name="long_break_minutes" min="1" max="60" value="15">
+      </label>
+      <label class="field">
+        <span>Long break interval</span>
+        <input type="number" name="long_break_interval" min="1" max="12" value="4">
+      </label>
+      <label class="toggle-field">
+        <span>Auto-start breaks</span>
+        <input type="checkbox" name="auto_start_breaks">
+      </label>
+      <label class="toggle-field">
+        <span>Auto-start pomodoros</span>
+        <input type="checkbox" name="auto_start_pomodoros">
+      </label>
+    </form>
+  </aside>
+
+  <aside class="stats-panel glass-card" id="statsPanel" aria-hidden="true">
+    <div class="stats-header">
+      <h2>Статистика</h2>
+      <button type="button" class="icon-btn close-panel" id="closeStatsBtn" aria-label="Закрыть">×</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Сегодня</span>
+        <span class="stat-value" id="statToday">0</span>
+        <span class="stat-unit">помидоров</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Фокус</span>
+        <span class="stat-value" id="statMinutes">0</span>
+        <span class="stat-unit">минут</span>
+      </div>
+      <div class="stat-card wide">
+        <span class="stat-label">Топ задача</span>
+        <span class="stat-value small" id="statTopTask">—</span>
+      </div>
+    </div>
+    <div class="chart-block">
+      <span class="stat-label">5 дней</span>
+      <div class="mini-chart" id="miniChart"></div>
+    </div>
+  </aside>
+
+  <div class="panel-overlay" id="panelOverlay" hidden></div>
+
+  <footer class="shortcuts-hint">
+    <span>Пробел — старт/пауза</span>
+    <span>R — сброс</span>
+    <span>N — новая задача</span>
+  </footer>
+
+  <script src="/static/js/particles.js"></script>
+  <script src="/static/js/audio-engine.js"></script>
+  <script src="/static/js/powerups.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
